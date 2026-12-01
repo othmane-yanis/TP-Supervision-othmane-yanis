@@ -10,16 +10,24 @@ services:
       - backend
 
   backend:
-    build: ./backend
+    build: ./Backend
     ports:
       - "3000:3000"
+    environment:
+      DB_HOST: database
+      DB_PORT: 3306
+      DB_USER: supervision
+      DB_PASSWORD: supervision123
+      DB_NAME: supervision_db
     depends_on:
       - database
-
+       
   database:
     image: mariadb:11.4
+    ports:
+      - "3307:3306"
     environment:
-      MARIADB_ROOT_PASSWORD: root123
+      MARIADB_ROOT_PASSWORD: supervision123
       MARIADB_DATABASE: supervision_db
       MARIADB_USER: supervision
       MARIADB_PASSWORD: supervision123

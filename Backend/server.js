@@ -351,6 +351,23 @@ async function lireVariable(variable) {
       // Conversion en entier signé
       valeur = brut >= 32768 ? brut - 65536 : brut;
     }
+      //CAS 3 : Variable %MW (REAL)
+    else if (/^%?MW\d+$/.test(adresseVariable) &&
+         variable.type === "REAL") {
+
+    const adresse = Number(adresseVariable.replace(/^%?MW/, ""));
+
+   // Lire deux registres consécutifs
+     const resultat = await client.readHoldingRegisters(adresse, 2);
+
+   // Convertir les deux mots en REAL 32 bits
+   const buffer = Buffer.alloc(4);
+
+   buffer.writeUInt16BE(resultat.data[1], 0);
+   buffer.writeUInt16BE(resultat.data[0], 2);
+
+   valeur = buffer.readFloatBE(0);
+  }
 
     else {
       throw new Error("Adresse ou type de variable non pris en charge");
@@ -405,6 +422,8 @@ cron.schedule("* * * * * *", async () => {
       (v.type = 'BOOL' AND v.adresse_variable REGEXP '^%?M[0-9]+$')
       OR
       (v.type = 'INT' AND v.adresse_variable REGEXP '^%?MW[0-9]+$')
+      OR
+      (v.type = 'REAL' AND v.adresse_variable REGEXP '^%?MW[0-9]+$')
       )
     `);
 
@@ -440,7 +459,6 @@ cron.schedule("* * * * * *", async () => {
   }
 
 }, { noOverlap: true });
-
 
 
 
