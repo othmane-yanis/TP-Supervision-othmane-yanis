@@ -366,7 +366,7 @@ async function lireVariable(variable) {
    buffer.writeUInt16BE(resultat.data[1], 0);
    buffer.writeUInt16BE(resultat.data[0], 2);
 
-   valeur = buffer.readFloatBE(0);
+   valeur = Number(buffer.readFloatBE(0).toFixed(2));
   }
 
     else {
@@ -380,7 +380,17 @@ async function lireVariable(variable) {
       [variable.id, valeur]
     );
 
-    console.log(variable.adresse_variable, ":", valeur);
+    // Affichage de la valeur avec son unité
+    const affichage = variable.type === "REAL"
+   ? valeur.toFixed(2).replace(".", ",")
+   : valeur;
+
+   console.log(
+   variable.adresse_variable,
+   ":",
+   affichage,
+   variable.unite || ""
+   );
 
   } catch (error) {
     console.error(variable.nom, ":", error.message);
@@ -411,6 +421,7 @@ cron.schedule("* * * * * *", async () => {
     v.nom,
     v.adresse_variable,
     v.type,
+    v.unite,
     v.frequence_secondes,
     a.adresse_ip,
     a.port,
@@ -459,12 +470,6 @@ cron.schedule("* * * * * *", async () => {
   }
 
 }, { noOverlap: true });
-
-
-
-
-
-
 
 
 
